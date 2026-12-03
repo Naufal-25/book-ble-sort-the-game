@@ -1,0 +1,582 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Pixelify Sans", sans-serif;
+  background: url("assets/bg.png") no-repeat center center fixed;
+  background-size: cover;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Menjaga semua aset pixel art tetap tajam */
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ===========================
+   LAYER BINTANG JATUH
+   =========================== */
+#stars-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.falling-star {
+  position: absolute;
+  top: -80px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation-name: starFall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes starFall {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(120vh); }
+}
+
+/* ===========================
+   WADAH SETIAP LAYAR
+   =========================== */
+.screen {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* ===========================
+   LAYAR 1: MAIN MENU
+   =========================== */
+.menu-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+}
+
+/* Judul masuk dari atas ke bawah */
+#game-title {
+  width: min(520px, 80vw);
+  height: auto;
+  opacity: 0;
+  animation: titleSlideDown 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes titleSlideDown {
+  0% { opacity: 0; transform: translateY(-160px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Tombol Play: masuk dengan fade-in + hover & press */
+#btn-play {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  opacity: 0;
+  animation: playFadeIn 0.8s ease forwards;
+  animation-delay: 0.75s;
+}
+
+#btn-play img {
+  grid-area: 1 / 1;
+  width: min(120px, 24vw);
+  height: auto;
+  display: block;
+}
+
+#btn-play .img-hover,
+#btn-play .img-press {
+  visibility: hidden;
+}
+
+#btn-play:hover .img-default { visibility: hidden; }
+#btn-play:hover .img-hover { visibility: visible; }
+
+#btn-play:active .img-default,
+#btn-play:active .img-hover { visibility: hidden; }
+#btn-play:active .img-press { visibility: visible; }
+
+@keyframes playFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Credits musik masuk dari kanan ke kiri bersamaan dengan judul */
+#music-credits {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  width: min(260px, 45vw);
+  height: auto;
+  opacity: 0;
+  animation: creditsSlideLeft 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes creditsSlideLeft {
+  0% { opacity: 0; transform: translateX(160px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* Animasi keluar Main Menu */
+#screen-menu.menu-exit #game-title {
+  animation: titleSlideUp 0.7s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+#screen-menu.menu-exit #btn-play {
+  pointer-events: none;
+  animation: playFadeOut 0.45s ease forwards;
+  animation-delay: 0s;
+}
+
+#screen-menu.menu-exit #music-credits {
+  animation: creditsSlideRight 0.7s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+@keyframes titleSlideUp {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-160px); }
+}
+
+@keyframes playFadeOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes creditsSlideRight {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(160px); }
+}
+
+/* ===========================
+   LAYAR 2, 3, & 5: PAPAN (BOARD)
+   =========================== */
+.board-box {
+  position: relative;
+  /* Papan diperbesar agar lega, tanpa merusak rasio pixel asli */
+  width: min(94vw, 1100px, 155vh);
+  opacity: 0;
+  animation: boardSlideDown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.board-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes boardSlideDown {
+  0% { opacity: 0; transform: translateY(-110vh); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.board-box.board-exit {
+  animation: boardSlideUp 0.65s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+@keyframes boardSlideUp {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-110vh); }
+}
+
+.board-content {
+  position: absolute;
+  inset: 6% 5%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: clamp(10px, 1.8vh, 20px);
+  color: #1f1f1f;
+  opacity: 0;
+  animation: contentFadeIn 0.6s ease forwards;
+  animation-delay: 0.75s;
+}
+
+@keyframes contentFadeIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.board-title {
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(20px, 2.8vw, 36px);
+  font-weight: 700;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 3px;
+}
+
+.board-text {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: clamp(13px, 1.55vw, 19px);
+  line-height: 1.45;
+  color: #222222;
+  width: 94%;
+}
+
+.tutor-gif {
+  width: min(320px, 46%);
+  height: auto;
+  margin: 2px 0;
+}
+
+.tutorial-link {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(13px, 1.6vw, 19px);
+  font-weight: 700;
+  color: #1c8a36;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 3px;
+  padding: 4px 10px;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.tutorial-link:hover {
+  color: #22b144;
+  transform: scale(1.06);
+}
+
+.tutorial-link:active {
+  color: #146627;
+  transform: scale(0.97);
+}
+
+.secondary-link {
+  color: #3a5a78;
+}
+
+.secondary-link:hover {
+  color: #23425f;
+}
+
+/* ===========================
+   LAYAR 4: AREA PERMAINAN
+   =========================== */
+.game-layout {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vh, 30px);
+  padding: 20px;
+}
+
+/* Teks Quest di atas */
+.quest-wrapper {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(920px, 92vw);
+  text-align: center;
+}
+
+.quest-text {
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(18px, 2.6vw, 32px);
+  line-height: 1.35;
+  color: #161616;
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transform: translateY(-120px);
+  transition: color 0.2s ease;
+}
+
+.quest-text.quest-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.quest-text.quest-enter {
+  animation: questSlideDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.quest-text.quest-exit {
+  animation: questSlideUp 0.5s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+.quest-text.quest-error {
+  opacity: 1;
+  transform: translateY(0);
+  color: #d61c1c;
+  text-shadow: 2px 2px 0 #ffffff;
+  animation: questShake 0.4s ease;
+}
+
+.quest-text.quest-correct {
+  opacity: 1;
+  transform: translateY(0);
+  color: #14962c;
+  text-shadow: 2px 2px 0 #ffffff;
+}
+
+@keyframes questSlideDown {
+  0% { opacity: 0; transform: translateY(-120px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes questSlideUp {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-120px); }
+}
+
+@keyframes questShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(7px); }
+}
+
+/* Rak & 5 Buku */
+.shelf-stage {
+  width: min(740px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateX(-110vw);
+}
+
+.shelf-stage.stage-enter {
+  animation: shelfSlideInLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.shelf-stage.stage-exit {
+  animation: shelfSlideOutLeft 0.65s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+@keyframes shelfSlideInLeft {
+  0% { opacity: 0; transform: translateX(-110vw); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shelfSlideOutLeft {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-110vw); }
+}
+
+/* Baris 5 buku rata bawah di atas rak */
+.books-row {
+  width: 84%;
+  height: min(36vh, 34vw, 300px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(6px, 1.2vw, 14px);
+  position: relative;
+  z-index: 2;
+}
+
+.book-sprite {
+  position: relative;
+  flex-shrink: 0;
+  width: auto;
+  display: block;
+  transition: transform 0.15s ease;
+}
+
+.book-sprite.highlighted {
+  transform: translateY(-6px);
+}
+
+.shelf-base {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shelf-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Tombol SWAP/STAY & LAGI/CEK */
+.action-buttons {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.action-buttons.buttons-enter {
+  pointer-events: auto;
+  animation: buttonsFadeIn 0.5s ease forwards;
+}
+
+@keyframes buttonsFadeIn {
+  0% { opacity: 0; transform: translate(-50%, 16px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.game-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.game-btn img {
+  width: clamp(110px, 18vw, 190px);
+  height: auto;
+  display: block;
+}
+
+.game-btn:hover {
+  transform: scale(1.07);
+  filter: brightness(1.08);
+}
+
+.game-btn:active {
+  transform: scale(0.95);
+  filter: brightness(0.92);
+}
+
+/* ===========================
+   LAYAR 5: TABEL HASIL AKHIR
+   =========================== */
+.result-content {
+  gap: clamp(8px, 1.4vh, 16px);
+}
+
+.result-table {
+  width: 94%;
+  border-collapse: collapse;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: clamp(11px, 1.35vw, 17px);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.result-table th,
+.result-table td {
+  border: 2px solid #555555;
+  padding: clamp(4px, 0.7vh, 8px) clamp(4px, 0.8vw, 10px);
+  text-align: center;
+}
+
+.result-table th {
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(10px, 1.15vw, 14px);
+  background: #d2d2d2;
+  color: #161616;
+}
+
+.total-score {
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(15px, 2vw, 24px);
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 32px);
+}
+
+/* === SUMMARY SKOR & RANK COLOR-CODED === */
+.result-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vw, 28px);
+}
+
+.rank-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rank-label {
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(13px, 1.7vw, 20px);
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.rank-badge {
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(13px, 1.7vw, 20px);
+  font-weight: 700;
+  padding: 4px 12px;
+  border: 3px solid #1a1a1a;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  letter-spacing: 1px;
+}
+
+/* Warna masing-masing rank */
+.rank-sempurna {
+  background: #ffd026;
+  color: #1a1a1a;
+  border-color: #9e7300;
+}
+
+.rank-baik {
+  background: #1c8a36;
+  color: #ffffff;
+  border-color: #0e4f1e;
+}
+
+.rank-cukup {
+  background: #2574d4;
+  color: #ffffff;
+  border-color: #13417a;
+}
+
+.rank-kurang {
+  background: #e07016;
+  color: #ffffff;
+  border-color: #873d06;
+}
+
+.rank-buruk {
+  background: #d12323;
+  color: #ffffff;
+  border-color: #7a0f0f;
+}

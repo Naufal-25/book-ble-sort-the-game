@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book-ble Sort</title>
+
+  <!-- Font Pixel Art dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- MUSIK LATAR (Terus loop sepanjang permainan) -->
+  <audio id="bgm" src="assets/bgm.mp3" loop preload="auto"></audio>
+
+  <!-- LAYER BINTANG JATUH (Tetap aktif di belakang semua layar) -->
+  <div id="stars-container"></div>
+
+  <!-- ==========================================
+       LAYAR 1: MAIN MENU
+       ========================================== -->
+  <section id="screen-menu" class="screen">
+    <div class="menu-content">
+      <img src="assets/title.png" alt="Book-ble Sort" id="game-title" class="pixel-art">
+
+      <button id="btn-play" aria-label="Mulai Game">
+        <img src="assets/start.png" alt="Play" class="pixel-art img-default">
+        <img src="assets/start_hover.png" alt="" class="pixel-art img-hover">
+        <img src="assets/start_press.png" alt="" class="pixel-art img-press">
+      </button>
+    </div>
+
+    <img src="assets/music-c.png" alt="Song: Even After by Yoyle Cake" id="music-credits" class="pixel-art">
+  </section>
+
+  <!-- ==========================================
+       LAYAR 2: PENJELASAN BUBBLE SORT
+       ========================================== -->
+  <section id="screen-intro" class="screen hidden">
+    <div id="intro-board" class="board-box">
+      <img src="assets/board.png" alt="" class="board-bg pixel-art">
+
+      <div class="board-content">
+        <h1 class="board-title">BUBBLE SORT</h1>
+
+        <p class="board-text">
+          Bubble sort adalah algoritma pengurutan data sederhana yang bekerja dengan membandingkan
+          dan menukar pasangan elemen yang berdekatan secara berulang hingga seluruh data tersusun
+          sesuai urutan, cara kerjanya dengan mulai dari awal daftar, bandingkan elemen saat ini
+          dengan elemen di sebelahnya. Tukar posisinya jika urutannya belum sesuai (misalnya, dari
+          kecil ke besar).
+        </p>
+
+        <img src="assets/tutor.gif" alt="Contoh pengurutan Bubble Sort" class="tutor-gif pixel-art">
+
+        <button id="btn-to-tutorial" class="tutorial-link">
+          &lt;&lt; Tutorial Permainan &gt;&gt;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       LAYAR 3: TUTORIAL GAME
+       ========================================== -->
+  <section id="screen-tutorial" class="screen hidden">
+    <div id="tutorial-board" class="board-box">
+      <img src="assets/board.png" alt="" class="board-bg pixel-art">
+
+      <div class="board-content">
+        <h1 class="board-title">TUTORIAL GAME</h1>
+
+        <p class="board-text">
+          Ada 5 buku yang tidak tertata rapi, urutkan buku berdasarkan permintaan pengurutan yang diberikan.
+          <br><br>
+          2 buku akan dipilih urut dari kiri ke kanan, tugasmu menentukan apakah buku harus dipindahkan [swap] atau tidak [stay].
+          Setelah melalui 1 putaran anda bisa cek hasil urutan [cek] atau mencoba mengurutkan lagi jika kurang benar [lagi].
+        </p>
+
+        <p class="board-text">
+          Nilai dicek dari kecepatan pengurutan, kesalahan ketika swap atau penyerahan hasil urutan.
+        </p>
+
+        <button id="btn-start-game" class="tutorial-link">
+          &lt;&lt; Mulai Permainan &gt;&gt;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       LAYAR 4: AREA PERMAINAN UTAMA
+       ========================================== -->
+  <section id="screen-game" class="screen hidden">
+    <div class="game-layout">
+      <!-- Bagian Atas: Teks Quest -->
+      <div class="quest-wrapper">
+        <h2 id="quest-text" class="quest-text"></h2>
+      </div>
+
+      <!-- Bagian Tengah: 5 Buku & Rak (Masuk geser dari kiri) -->
+      <div id="shelf-stage" class="shelf-stage">
+        <div id="books-row" class="books-row"></div>
+
+        <div class="shelf-base">
+          <img src="assets/shelf.png" alt="Rak Buku" id="shelf-img" class="shelf-img pixel-art">
+
+          <!-- Tombol Aksi di bawah papan rak -->
+          <div id="action-buttons" class="action-buttons">
+            <!-- Fase 1: Cek pasangan buku (SWAP / STAY) -->
+            <button id="btn-swap" class="game-btn" aria-label="Swap">
+              <img src="assets/swap_btn.png" alt="Swap" class="pixel-art">
+            </button>
+            <button id="btn-stay" class="game-btn" aria-label="Stay">
+              <img src="assets/stay_btn.png" alt="Stay" class="pixel-art">
+            </button>
+
+            <!-- Fase 2: Akhir 1 putaran (LAGI / CEK) -->
+            <button id="btn-lagi" class="game-btn hidden" aria-label="Lagi">
+              <img src="assets/lagi_btn.png" alt="Lagi" class="pixel-art">
+            </button>
+            <button id="btn-cek" class="game-btn hidden" aria-label="Cek">
+              <img src="assets/cek_btn.png" alt="Cek" class="pixel-art">
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       LAYAR 5: HASIL AKHIR (REKAP SKOR)
+       ========================================== -->
+  <section id="screen-result" class="screen hidden">
+    <div id="result-board" class="board-box">
+      <img src="assets/board.png" alt="" class="board-bg pixel-art">
+
+      <div class="board-content result-content">
+        <h1 class="board-title">HASIL AKHIR</h1>
+
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>Tipe Urutan</th>
+              <th>Waktu</th>
+              <th>Salah Swap</th>
+              <th>Salah Cek</th>
+              <th>Skor</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+
+        <div class="result-summary">
+          <p id="total-score" class="total-score"></p>
+          <div class="rank-wrapper">
+            <span class="rank-label">RANK:</span>
+            <span id="final-rank" class="rank-badge"></span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-replay" class="tutorial-link">
+            &lt;&lt; Main Lagi &gt;&gt;
+          </button>
+          <button id="btn-menu" class="tutorial-link secondary-link">
+            &lt;&lt; Menu Utama &gt;&gt;
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
