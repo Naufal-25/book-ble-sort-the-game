@@ -18,6 +18,12 @@ const btnStartGame = document.getElementById("btn-start-game");
 const btnReplay = document.getElementById("btn-replay");
 const btnMenu = document.getElementById("btn-menu");
 
+// === ELEMEN KONTROL POJOK KIRI ATAS (MAIN MENU) ===
+const btnFullscreen = document.getElementById("btn-fullscreen");
+const iconFullscreen = document.getElementById("icon-fullscreen");
+const btnMusic = document.getElementById("btn-music");
+const iconMusic = document.getElementById("icon-music");
+
 // === ELEMEN AREA PERMAINAN ===
 const questTextEl = document.getElementById("quest-text");
 const shelfStage = document.getElementById("shelf-stage");
@@ -28,6 +34,8 @@ const btnSwap = document.getElementById("btn-swap");
 const btnStay = document.getElementById("btn-stay");
 const btnLagi = document.getElementById("btn-lagi");
 const btnCek = document.getElementById("btn-cek");
+const btnUndo = document.getElementById("btn-undo");
+const iconUndo = document.getElementById("icon-undo");
 
 // === ELEMEN HASIL AKHIR ===
 const resultBodyEl = document.getElementById("result-body");
@@ -65,6 +73,7 @@ let wrongSwap = 0;
 let wrongSubmit = 0;
 let questStartTime = 0;
 let gameResults = [];
+let lastState = null; // Menyimpan 1 langkah terakhir untuk Undo
 
 // ==========================================
 // 1. MUSIK LATAR (LOOP SEPANJANG PERMAINAN)
@@ -72,14 +81,16 @@ let gameResults = [];
 bgm.volume = 0.5;
 
 function tryPlayMusic() {
-  if (!bgm.paused) return;
+  if (!bgm.paused || bgm.muted) return;
 
   bgm.play().catch(() => {
     if (audioUnlockBound) return;
     audioUnlockBound = true;
 
     const unlockAudio = () => {
-      bgm.play().catch(() => {});
+      if (!bgm.muted) {
+        bgm.play().catch(() => {});
+      }
       document.removeEventListener("click", unlockAudio);
       document.removeEventListener("keydown", unlockAudio);
       audioUnlockBound = false;
@@ -138,7 +149,18 @@ const assetsReady = (function preloadBookAssets() {
     });
   });
 
-  ["assets/swap_btn.png", "assets/stay_btn.png", "assets/lagi_btn.png", "assets/cek_btn.png"].forEach(src => {
+  [
+    "assets/swap_btn.png",
+    "assets/stay_btn.png",
+    "assets/lagi_btn.png",
+    "assets/cek_btn.png",
+    "assets/undo_btn.png",
+    "assets/no_undo_btn.png",
+    "assets/full_on.png",
+    "assets/full_off.png",
+    "assets/music_on.png",
+    "assets/music_off.png"
+  ].forEach(src => {
     const i = new Image();
     i.src = src;
   });
@@ -248,6 +270,8 @@ async function initGameSession() {
   currentQuestIndex = 0;
   gameResults = [];
   canAct = false;
+  lastState = null;
+  updateUndoButton();
 
   // Reset animasi panggung, tombol, dan teks quest
   shelfStage.classList.remove("stage-enter", "stage-exit");
@@ -265,7 +289,7 @@ async function initGameSession() {
   void shelfStage.offsetWidth;
   shelfStage.classList.add("stage-enter");
 
-  // 2. Tombol SWAP & STAY muncul
+  // 2. Tombol SWAP, UNDO, & STAY muncul
   setTimeout(() => {
     actionButtonsEl.classList.add("buttons-enter");
   }, 750);
@@ -313,6 +337,12 @@ function showLagiCekButtons() {
   btnCek.classList.remove("hidden");
 }
 
+function updateUndoButton() {
+  const canUndo = lastState !== null;
+  btnUndo.disabled = !canUndo;
+  iconUndo.src = canUndo ? "assets/undo_btn.png" : "assets/no_undo_btn.png";
+}
+
 function showQuestText(text) {
   questTextEl.className = "quest-text";
   questTextEl.textContent = text;
@@ -320,11 +350,18 @@ function showQuestText(text) {
   questTextEl.classList.add("quest-enter");
 }
 
-// Tombol SWAP dengan animasi tukar posisi
+// Tombol SWAP dengan animasi tukar posisi (FLIP)
 btnSwap.addEventListener("click", () => {
   if (!canAct || pairIndex < 0) return;
 
-  canAct = false; // Kunci tombol sementara selama animasi berlangsung
+  canAct = false;
+
+  // Simpan kondisi sebelum swap untuk Undo
+  lastState = {
+    books: [...currentBooks],
+    pairIndex,
+    wrongSwap
+  };
 
   const key = quests[currentQuestIndex].key;
   const leftBook = currentBooks[pairIndex];
@@ -361,7 +398,6 @@ btnSwap.addEventListener("click", () => {
   leftEl.style.zIndex = "5";
   rightEl.style.zIndex = "4";
 
-  // Paksa browser menerapkan posisi awal sebelum animasi dijalankan
   void booksRowEl.offsetWidth;
 
   // 5. PLAY: luncurkan kedua buku ke posisi barunya
@@ -382,6 +418,13 @@ btnSwap.addEventListener("click", () => {
 btnStay.addEventListener("click", () => {
   if (!canAct || pairIndex < 0) return;
 
+  // Simpan kondisi sebelum stay untuk Undo
+  lastState = {
+    books: [...currentBooks],
+    pairIndex,
+    wrongSwap
+  };
+
   const key = quests[currentQuestIndex].key;
   const leftBook = currentBooks[pairIndex];
   const rightBook = currentBooks[pairIndex + 1];
@@ -392,6 +435,26 @@ btnStay.addEventListener("click", () => {
   }
 
   advancePair();
+});
+
+// Tombol UNDO: kembali ke 1 langkah sebelumnya
+btnUndo.addEventListener("click", () => {
+  if (!canAct || !lastState) return;
+
+  currentBooks = [...lastState.books];
+  pairIndex = lastState.pairIndex;
+  wrongSwap = lastState.wrongSwap;
+
+  lastState = null;
+  updateUndoButton();
+
+  if (questTextEl.classList.contains("quest-error")) {
+    questTextEl.className = "quest-text quest-visible";
+    questTextEl.textContent = quests[currentQuestIndex].text;
+  }
+
+  showSwapStayButtons();
+  renderBooks();
 });
 
 function advancePair() {
@@ -405,11 +468,16 @@ function advancePair() {
     renderBooks();
     showLagiCekButtons();
   }
+
+  updateUndoButton();
 }
 
 // Tombol LAGI (Ulangi pengecekan dari pasangan buku 1 & 2)
 btnLagi.addEventListener("click", () => {
   if (!canAct) return;
+
+  lastState = null;
+  updateUndoButton();
 
   if (questTextEl.classList.contains("quest-error")) {
     questTextEl.className = "quest-text quest-visible";
@@ -441,6 +509,9 @@ btnCek.addEventListener("click", () => {
 
   // Jawaban benar: hitung waktu & skor quest ini
   canAct = false;
+  lastState = null;
+  updateUndoButton();
+
   const elapsedSeconds = Number(((performance.now() - questStartTime) / 1000).toFixed(1));
   const score = Math.max(
     100,
@@ -476,6 +547,9 @@ btnCek.addEventListener("click", () => {
 function loadNextQuest() {
   const nextQuest = quests[currentQuestIndex];
 
+  lastState = null;
+  updateUndoButton();
+
   currentBooks = shuffleUnsorted([...masterBooks], nextQuest.key);
   pairIndex = -1;
   showSwapStayButtons();
@@ -494,10 +568,9 @@ function loadNextQuest() {
 }
 
 // ==========================================
-// 6. LAYAR HASIL AKHIR (REKAP SKOR)
+// 6. LAYAR HASIL AKHIR (REKAP SKOR & RANK)
 // ==========================================
 function finishGameAndShowResults() {
-  // Geser keluar rak sebelum memunculkan papan hasil akhir
   shelfStage.classList.remove("stage-enter");
   shelfStage.classList.add("stage-exit");
 
@@ -553,3 +626,42 @@ function shuffleUnsorted(arr, key) {
   }
   return arr;
 }
+
+// ==========================================
+// 7. TOMBOL FULLSCREEN & MUSIK (POJOK KIRI ATAS)
+// ==========================================
+function updateFullscreenIcon() {
+  const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  iconFullscreen.src = isFull ? "assets/full_off.png" : "assets/full_on.png";
+}
+
+btnFullscreen.addEventListener("click", () => {
+  const docEl = document.documentElement;
+  const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+  if (!isFull) {
+    if (docEl.requestFullscreen) {
+      docEl.requestFullscreen().catch(() => {});
+    } else if (docEl.webkitRequestFullscreen) {
+      docEl.webkitRequestFullscreen();
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  }
+});
+
+document.addEventListener("fullscreenchange", updateFullscreenIcon);
+document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
+
+btnMusic.addEventListener("click", () => {
+  bgm.muted = !bgm.muted;
+  iconMusic.src = bgm.muted ? "assets/music_off.png" : "assets/music_on.png";
+
+  if (!bgm.muted && bgm.paused) {
+    bgm.play().catch(() => {});
+  }
+});

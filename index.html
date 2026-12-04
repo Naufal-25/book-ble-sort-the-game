@@ -34,6 +34,17 @@
       </button>
     </div>
 
+    <div class="top-left-controls">
+      <button id="btn-fullscreen" class="icon-btn" aria-label="Toggle Fullscreen">
+        <img src="assets/full_on.png" alt="Fullscreen" id="icon-fullscreen" class="pixel-art">
+      </button>
+      <button id="btn-music" class="icon-btn" aria-label="Toggle Music">
+        <img src="assets/music_on.png" alt="Music" id="icon-music" class="pixel-art">
+      </button>
+    </div>
+
+    <div class="menu-content">
+
     <img src="assets/music-c.png" alt="Song: Even After by Yoyle Cake" id="music-credits" class="pixel-art">
   </section>
 
@@ -111,13 +122,27 @@
 
           <!-- Tombol Aksi di bawah papan rak -->
           <div id="action-buttons" class="action-buttons">
-            <!-- Fase 1: Cek pasangan buku (SWAP / STAY) -->
+            <!-- Tombol Kiri: SWAP (Fase 1) / LAGI (Fase 2) -->
             <button id="btn-swap" class="game-btn" aria-label="Swap">
               <img src="assets/swap_btn.png" alt="Swap" class="pixel-art">
             </button>
+            <button id="btn-lagi" class="game-btn hidden" aria-label="Lagi">
+              <img src="assets/lagi_btn.png" alt="Lagi" class="pixel-art">
+            </button>
+
+            <!-- Tombol Tengah: UNDO -->
+            <button id="btn-undo" class="game-btn" aria-label="Undo" disabled>
+              <img src="assets/no_undo_btn.png" alt="Undo" id="icon-undo" class="pixel-art">
+            </button>
+
+            <!-- Tombol Kanan: STAY (Fase 1) / CEK (Fase 2) -->
             <button id="btn-stay" class="game-btn" aria-label="Stay">
               <img src="assets/stay_btn.png" alt="Stay" class="pixel-art">
             </button>
+            <button id="btn-cek" class="game-btn hidden" aria-label="Cek">
+              <img src="assets/cek_btn.png" alt="Cek" class="pixel-art">
+            </button>
+          </div>
 
             <!-- Fase 2: Akhir 1 putaran (LAGI / CEK) -->
             <button id="btn-lagi" class="game-btn hidden" aria-label="Lagi">

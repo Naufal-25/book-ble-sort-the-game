@@ -170,6 +170,171 @@ body {
 }
 
 /* ===========================
+   TOMBOL FULLSCREEN & MUSIK (POJOK KIRI ATAS)
+   =========================== */
+.top-left-controls {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 3;
+  display: flex;
+  gap: 12px;
+  opacity: 0;
+  animation: controlsSlideIn 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#screen-menu.menu-exit .top-left-controls {
+  pointer-events: none;
+  animation: controlsSlideOut 0.7s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+@keyframes controlsSlideIn {
+  0% { opacity: 0; transform: translateX(-100px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes controlsSlideOut {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-100px); }
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.icon-btn img {
+  width: clamp(40px, 5vw, 56px);
+  height: auto;
+  display: block;
+}
+
+.icon-btn:hover {
+  transform: scale(1.08);
+  filter: brightness(1.1);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* ===========================
+   PERBAIKAN HP LANDSCAPE (CEGAH TERPOTONG)
+   =========================== */
+@media (max-height: 520px) and (orientation: landscape) {
+  /* 1. Main Menu: kunci ukuran pakai dvh agar selalu muat meski ada address bar */
+  .menu-content {
+    gap: 5dvh;
+  }
+
+  #game-title {
+    width: auto;
+    max-width: 62vw;
+    max-height: 46dvh;
+  }
+
+  #btn-play img {
+    width: auto;
+    max-height: 24dvh;
+  }
+
+  #music-credits {
+    bottom: 8px;
+    right: 12px;
+    width: auto;
+    max-height: 14dvh;
+  }
+
+  .top-left-controls {
+    top: 10px;
+    left: 12px;
+    gap: 8px;
+  }
+
+  .icon-btn img {
+    width: clamp(32px, 13dvh, 44px);
+  }
+
+  /* 2. Papan Penjelasan, Tutorial, & Hasil Akhir */
+  .board-box {
+    width: min(92vw, 150dvh);
+  }
+
+  .board-content {
+    gap: 6px;
+  }
+
+  .board-title {
+    font-size: clamp(15px, 4.5dvh, 22px);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+  }
+
+  .board-text {
+    font-size: clamp(11px, 3.3dvh, 14px);
+    line-height: 1.35;
+  }
+
+  .tutor-gif {
+    width: min(200px, 36%);
+  }
+
+  .tutorial-link {
+    font-size: clamp(11px, 3.5dvh, 15px);
+  }
+
+  /* 3. Area Permainan (Rak, 5 Buku, Quest, & Tombol) */
+  .game-layout {
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  .quest-wrapper {
+    min-height: 36px;
+  }
+
+  .quest-text {
+    font-size: clamp(13px, 4.2dvh, 20px);
+  }
+
+  .shelf-stage {
+    width: min(500px, 72vw, 125dvh);
+  }
+
+  .books-row {
+    height: min(36dvh, 150px);
+    gap: 8px;
+  }
+
+  .game-btn img {
+    width: clamp(72px, 12.5vw, 110px);
+  }
+
+  /* 4. Tabel Hasil Akhir & Rank */
+  .result-table {
+    font-size: clamp(10px, 2.8dvh, 13px);
+  }
+
+  .result-table th {
+    font-size: clamp(9px, 2.5dvh, 12px);
+  }
+
+  .result-table th,
+  .result-table td {
+    padding: 3px 6px;
+  }
+
+  .total-score,
+  .rank-label,
+  .rank-badge {
+    font-size: clamp(11px, 3.5dvh, 16px);
+  }
+}
+
+/* ===========================
    LAYAR 2, 3, & 5: PAPAN (BOARD)
    =========================== */
 .board-box {
@@ -431,11 +596,11 @@ body {
   top: 28%;
   left: 50%;
   transform: translateX(-50%);
-  width: 68%;
+  width: 78%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: clamp(8px, 1.5vw, 18px);
   z-index: 3;
   opacity: 0;
   pointer-events: none;
@@ -460,7 +625,7 @@ body {
 }
 
 .game-btn img {
-  width: clamp(110px, 18vw, 190px);
+  width: clamp(92px, 15vw, 165px);
   height: auto;
   display: block;
 }
@@ -473,6 +638,16 @@ body {
 .game-btn:active {
   transform: scale(0.95);
   filter: brightness(0.92);
+}
+
+.game-btn:disabled {
+  cursor: default;
+}
+
+.game-btn:disabled:hover,
+.game-btn:disabled:active {
+  transform: none;
+  filter: none;
 }
 
 /* ===========================
