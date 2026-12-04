@@ -231,21 +231,21 @@ body {
   }
 
   #game-title {
+    height: 42dvh;
     width: auto;
-    max-width: 62vw;
-    max-height: 46dvh;
+    max-width: 65vw;
   }
 
   #btn-play img {
+    height: 22dvh;
     width: auto;
-    max-height: 24dvh;
   }
 
   #music-credits {
-    bottom: 8px;
-    right: 12px;
+    bottom: 10px;
+    right: 14px;
+    height: 10dvh;
     width: auto;
-    max-height: 14dvh;
   }
 
   .top-left-controls {
@@ -754,4 +754,28 @@ body {
   background: #d12323;
   color: #ffffff;
   border-color: #7a0f0f;
+}
+
+/* Sembunyikan peringatan secara default */
+#rotate-warning {
+  display: none;
+}
+
+/* Munculkan layar penuh jika dibuka di HP dalam posisi tegak (portrait) */
+@media (max-width: 900px) and (orientation: portrait) {
+  #rotate-warning {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #1b2631;
+    color: #ffffff;
+    font-family: "Silkscreen", monospace;
+    font-size: 18px;
+    text-align: center;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.6;
+  }
 }
