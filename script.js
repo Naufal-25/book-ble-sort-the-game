@@ -630,43 +630,52 @@ function shuffleUnsorted(arr, key) {
 // ==========================================
 // 7. TOMBOL FULLSCREEN & MUSIK (POJOK KIRI ATAS)
 // ==========================================
-function updateFullscreenIcon() {
-  const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-  iconFullscreen.src = isFull ? "assets/full_off.png" : "assets/full_on.png";
+function isFullscreenActive() {
+  return Boolean(
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement
+  );
 }
 
 function updateFullscreenIcon() {
-  const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-  iconFullscreen.src = isFull ? "assets/full_off.png" : "assets/full_on.png";
+  iconFullscreen.src = isFullscreenActive() ? "assets/full_off.png" : "assets/full_on.png";
 }
 
-btnFullscreen.addEventListener("click", () => {
+btnFullscreen.addEventListener("click", async () => {
   const docEl = document.documentElement;
-  const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 
-  if (!isFull) {
-    if (docEl.requestFullscreen) {
-      docEl.requestFullscreen()
-        .then(() => {
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock("landscape").catch(() => {});
-          }
-        })
-        .catch(() => {});
-    } else if (docEl.webkitRequestFullscreen) {
-      docEl.webkitRequestFullscreen();
-    }
+  if (!isFullscreenActive()) {
+    try {
+      if (docEl.requestFullscreen) {
+        await docEl.requestFullscreen();
+      } else if (docEl.webkitRequestFullscreen) {
+        docEl.webkitRequestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    } catch (e) {}
   } else {
-    if (document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
-    }
+    try {
+      // Lepas kunci landscape terlebih dahulu sebelum keluar fullscreen
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+      if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else if (document.webkitCancelFullScreen) {
+        document.webkitCancelFullScreen();
+      }
+    } catch (e) {}
   }
+
+  updateFullscreenIcon();
 });
 
-document.addEventListener("fullscreenchange", updateFullscreenIcon);
-document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
 document.addEventListener("fullscreenchange", updateFullscreenIcon);
 document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
 
