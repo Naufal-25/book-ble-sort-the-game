@@ -231,21 +231,20 @@ body {
   }
 
   #game-title {
-    height: 42dvh;
-    width: auto;
-    max-width: 65vw;
+    width: min(48vw, 80dvh);
+    height: auto;
   }
 
   #btn-play img {
-    height: 22dvh;
-    width: auto;
+    width: min(14vw, 24dvh);
+    height: auto;
   }
 
   #music-credits {
     bottom: 10px;
     right: 14px;
-    height: 10dvh;
-    width: auto;
+    width: min(26vw, 42dvh);
+    height: auto;
   }
 
   .top-left-controls {

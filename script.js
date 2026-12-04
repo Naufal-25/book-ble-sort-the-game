@@ -635,6 +635,11 @@ function updateFullscreenIcon() {
   iconFullscreen.src = isFull ? "assets/full_off.png" : "assets/full_on.png";
 }
 
+function updateFullscreenIcon() {
+  const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  iconFullscreen.src = isFull ? "assets/full_off.png" : "assets/full_on.png";
+}
+
 btnFullscreen.addEventListener("click", () => {
   const docEl = document.documentElement;
   const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
@@ -651,9 +656,17 @@ btnFullscreen.addEventListener("click", () => {
     } else if (docEl.webkitRequestFullscreen) {
       docEl.webkitRequestFullscreen();
     }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
   }
 });
 
+document.addEventListener("fullscreenchange", updateFullscreenIcon);
+document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
 document.addEventListener("fullscreenchange", updateFullscreenIcon);
 document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
 
